@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0 fw-bold"><i class="fas fa-credit-card me-2"></i>Secure Payment</h4>
+                </div>
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold">Payment Details</h5>
+                        <p class="text-muted">Appointment with <span class="fw-bold text-dark">Dr. {{ appointment.doctor.user.get_full_name }}</span></p>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between border-bottom pb-3 mb-4">
+                        <span class="fs-5 text-muted">Amount Due</span>
+                        <span class="fs-4 fw-bold text-success">₹{{ payment.amount }}</span>
+                    </div>
+
+                    {% if payment.status == 'success' %}
+                        <div class="alert alert-success text-center fw-bold">
+                            <i class="fas fa-check-circle me-1"></i> Payment Completed! (TXN: {{ payment.transaction_id }})
+                        </div>
+                        <a href="{% url 'appointment_detail' appointment.id %}" class="btn btn-outline-primary d-block rounded-pill fw-bold">Back to Appointment</a>
+                    {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="fw-semibold">Card Name</label>
+                                <input type="text" class="form-control" name="card_name" placeholder="John Doe" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="fw-semibold">Card Number</label>
+                                <input type="text" class="form-control" name="card_number" placeholder="**** **** **** ****" required>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-6">
+                                    <label class="fw-semibold">Expiry Date</label>
+                                    <input type="text" class="form-control" name="expiry" placeholder="MM/YY" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="fw-semibold">CVV</label>
+                                    <input type="password" class="form-control" name="cvv" placeholder="•••" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg rounded-pill fw-bold">Pay ₹{{ payment.amount }}</button>
+                        </form>
+                        <p class="text-center text-muted small mt-4"><i class="fas fa-lock me-1"></i> Payments are secure and encrypted.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

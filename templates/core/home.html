@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section" style="background: var(--hero-gradient); min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; color: var(--hero-text);">
+    <style>
+        @keyframes animated-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .hero-section.animated-bg {
+            background: linear-gradient(120deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            background-size: 200% 200%;
+            animation: animated-gradient 8s ease-in-out infinite;
+        }
+    </style>
+    <div class="container py-5 position-relative z-1 d-flex flex-column justify-content-center align-items-center" style="min-height: 100vh;">
+        <h2 class="fw-bold mb-4 text-center" style="font-size: 2.8rem; letter-spacing: 2px; color: #fff; font-family: 'Montserrat', sans-serif;"><i class="fas fa-heartbeat me-3 text-warning" style="font-size: 3rem;"></i>Medicare</h2>
+        <h1 class="display-4 fw-bold mb-3 text-center" style="line-height: 1.1;">Simple Fast Healthcare</h1>
+        <p class="lead mb-5 text-center" style="max-width: 520px;">Book appointments and connect with doctors instantly.</p>
+        <button type="button" class="btn btn-light btn-lg rounded-pill px-5 py-3 fw-bold shadow mx-auto d-block" data-bs-toggle="modal" data-bs-target="#getStartedModal" style="margin-top: 2rem;">
+            <i class="fas fa-rocket me-2"></i>Get Started
+        </button>
+    </div>
+</section>
+
+<!-- Get Started Modal -->
+<div class="modal fade" id="getStartedModal" tabindex="-1" aria-labelledby="getStartedLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-5 overflow-hidden">
+            <div class="modal-header border-0 px-5 py-4">
+                <h5 class="modal-title fw-bold" id="getStartedLabel">Get Started</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-5 pb-5 pt-0">
+                <div id="stepChooseAction">
+                    <p class="text-muted">Welcome! Choose how you want to continue.</p>
+                    <div class="d-grid gap-3 mt-4">
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg rounded-pill fw-bold">Login</a>
+                        <button type="button" class="btn btn-outline-primary btn-lg rounded-pill fw-bold" onclick="showRegisterRole()">Register</button>
+                    </div>
+                </div>
+
+                <div id="stepRegisterRole" class="d-none">
+                    <p class="text-muted">Create a new account as a patient or doctor.</p>
+                    <div class="d-grid gap-3 mt-4">
+                        <a href="{% url 'register_patient' %}" class="btn btn-primary btn-lg rounded-pill fw-bold">Register as Patient</a>
+                        <a href="{% url 'register_doctor' %}" class="btn btn-outline-primary btn-lg rounded-pill fw-bold">Register as Doctor</a>
+                        <button type="button" class="btn btn-link text-muted mt-3" onclick="showChooseAction()">Back to Login / Register</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="py-5 bg-white" style="background-color: var(--light-bg) !important;">
+    <div class="container py-5">
+        <div class="text-center mb-4">
+            <h2 class="display-5 fw-bolder mb-3" style="color: var(--dark-color);">Why Choose <span class="text-primary">Medicare</span>?</h2>
+            <p class="lead text-muted fs-5" style="color: var(--text-muted);">A clean, fast, and secure way to manage appointments and doctor connections.</p>
+        </div>
+
+        <div class="row g-4 mt-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-4 text-center">
+                        <i class="fas fa-user-md fa-2x text-primary mb-3"></i>
+                        <h3 class="fs-6 fw-bold mb-2" style="color: var(--dark-color);">Verified Doctors</h3>
+                        <p class="text-muted mb-0" style="color: var(--text-muted);">Trusted professionals ready to help you.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-4 text-center">
+                        <i class="fas fa-calendar-check fa-2x text-primary mb-3"></i>
+                        <h3 class="fs-6 fw-bold mb-2" style="color: var(--dark-color);">Easy Booking</h3>
+                        <p class="text-muted mb-0" style="color: var(--text-muted);">Schedule appointments in seconds.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-4 text-center">
+                        <i class="fas fa-shield-alt fa-2x text-primary mb-3"></i>
+                        <h3 class="fs-6 fw-bold mb-2" style="color: var(--dark-color);">Digital Records</h3>
+                        <p class="text-muted mb-0" style="color: var(--text-muted);">Keep your health information safe and accessible.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 25% 30%, rgba(255,255,255,0.14), transparent 28%),
+                    radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1), transparent 20%);
+        pointer-events: none;
+    }
+</style>
+
+<script>
+    function showRegisterRole() {
+        document.getElementById('stepChooseAction').classList.add('d-none');
+        document.getElementById('stepRegisterRole').classList.remove('d-none');
+    }
+    function showChooseAction() {
+        document.getElementById('stepRegisterRole').classList.add('d-none');
+        document.getElementById('stepChooseAction').classList.remove('d-none');
+    }
+</script>
+
+{% endblock %}

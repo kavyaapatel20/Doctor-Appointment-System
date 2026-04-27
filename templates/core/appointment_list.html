@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold fs-1 text-dark">My Appointments</h2>
+            {% if user.role == 'patient' %}
+                <a href="{% url 'doctor_list' %}" class="btn btn-primary rounded-pill px-4 py-2 fs-5 fw-bold shadow-sm d-flex align-items-center gap-2"><i class="fas fa-plus"></i> Book New</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5 bg-white">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-4 px-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Appointment ID</th>
+                            <th class="py-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Date & Time</th>
+                            {% if user.role == 'patient' %}
+                            <th class="py-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Doctor</th>
+                            {% else %}
+                            <th class="py-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Patient</th>
+                            {% endif %}
+                            <th class="py-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Status</th>
+                            <th class="py-4 text-end px-4 fw-bold text-muted fs-6 text-uppercase tracking-wider">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr class="transition hover-bg-light">
+                            <td class="py-4 px-4 fw-bold text-dark fs-6">#{{ appt.id }}</td>
+                            <td class="py-4">
+                                <span class="d-block fw-bold text-dark fs-6"><i class="far fa-calendar-alt text-primary me-2"></i>{{ appt.date|date:"F d, Y" }}</span>
+                                <span class="text-muted small fw-medium mt-1 d-block"><i class="far fa-clock text-primary me-2"></i>{{ appt.time|time:"H:i" }} IST</span>
+                            </td>
+                            {% if user.role == 'patient' %}
+                            <td class="py-4 fw-medium text-dark fs-6">Dr. {{ appt.doctor.user.get_full_name }}</td>
+                            {% else %}
+                            <td class="py-4 fw-medium text-dark fs-6">{{ appt.patient.user.get_full_name }}</td>
+                            {% endif %}
+                            <td class="py-4">
+                                <span class="badge rounded-pill px-3 py-2 fs-6 fw-bold {% if appt.status == 'confirmed' %}bg-success text-white{% elif appt.status == 'pending' %}bg-warning text-dark{% elif appt.status == 'cancelled' %}bg-danger text-white{% else %}bg-secondary text-white{% endif %}">
+                                    {{ appt.status|title }}
+                                </span>
+                            </td>
+                            <td class="py-4 text-end px-4">
+                                <a href="{% url 'appointment_detail' appt.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold fs-6">View Details</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-calendar-times fa-4x mb-4 text-light opacity-50"></i>
+                                <h4 class="fw-bold text-dark fs-3 mb-2">No appointments found.</h4>
+                                <p class="fs-5 fw-medium text-muted">You have no upcoming or past appointments.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

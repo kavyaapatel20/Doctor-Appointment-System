@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold fs-2"><span class="text-primary">Welcome,</span> Dr. {{ user.get_full_name|default:user.username }}</h2>
+                <p class="text-muted fs-5 mb-0">{{ doctor.specialization }}</p>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="{% url 'appointment_list' %}" class="btn btn-primary rounded-pill px-4 py-2 fs-5 fw-bold shadow-sm d-flex align-items-center gap-2"><i class="fas fa-calendar-alt"></i> All Appointments</a>
+                <form action="{% url 'delete_account' %}" method="post" onsubmit="return confirm('Are you sure you want to permanently delete your account? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4 py-2 fs-5 fw-bold shadow-sm d-flex align-items-center gap-2"><i class="fas fa-trash-alt"></i> Delete Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4 mt-2">
+        <!-- Quick Stats -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-primary border-5 h-100 rounded-4">
+                <div class="card-body p-4 text-center">
+                    <i class="fas fa-calendar-check fa-3x text-primary mb-3"></i>
+                    <h5 class="fw-bold fs-4 text-dark mb-1">Total Appointments</h5>
+                    <p class="display-5 fw-bolder text-primary mb-0">{{ appointments|length }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-success border-5 h-100 rounded-4">
+                <div class="card-body p-4 text-center">
+                    <i class="fas fa-star fa-3x text-success mb-3"></i>
+                    <h5 class="fw-bold fs-4 text-dark mb-1">Reviews</h5>
+                    <p class="display-5 fw-bolder text-success mb-0">{{ doctor.reviews.count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-info border-5 h-100 rounded-4">
+                <div class="card-body p-4 text-center">
+                    <i class="fas fa-wallet fa-3x text-info mb-3"></i>
+                    <h5 class="fw-bold fs-4 text-dark mb-1">Consultation Fee</h5>
+                    <p class="display-5 fw-bolder text-info mb-0">₹{{ doctor.consultation_fees }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Schedule -->
+    <div class="row mt-5">
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm border-0 h-100 rounded-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center px-4">
+                    <h4 class="fw-bold mb-0 text-dark">Upcoming Patient Appointments</h4>
+                    <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">View full list</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="py-3 px-4 fw-bold">Patient</th>
+                                    <th class="py-3 fw-bold">Date & Time</th>
+                                    <th class="py-3 fw-bold">Status</th>
+                                    <th class="py-3 text-end px-4 fw-bold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments|slice:":10" %}
+                                <tr>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            {% if appt.patient.user.profile_photo %}
+                                                <img src="{{ appt.patient.user.profile_photo.url }}" class="rounded-circle me-3 border border-2 border-secondary p-1" width="45" height="45" style="object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3 fw-bold fs-5" style="width:45px; height:45px;">
+                                                    {{ appt.patient.user.first_name|first|default:"P" }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <p class="mb-0 fw-bold fs-6">{{ appt.patient.user.get_full_name }}</p>
+                                                <small class="text-muted fw-medium">{{ appt.patient.age }} yrs • {{ appt.patient.gender|title }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-bold text-dark"><i class="far fa-calendar-alt me-2 text-primary"></i>{{ appt.date|date:"F d, Y" }}</span>
+                                            <span class="text-muted fw-medium mt-1"><i class="far fa-clock me-2 text-primary"></i>{{ appt.time|time:"H:i" }} IST</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge rounded-pill px-3 py-2 fs-6 fw-bold {% if appt.status == 'confirmed' %}bg-success{% elif appt.status == 'pending' %}bg-warning text-dark{% elif appt.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ appt.status|title }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 text-end px-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a href="{% url 'appointment_detail' appt.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">Manage</a>
+                                            <a href="{% url 'chat_view' appt.patient.user.id %}" class="btn btn-sm btn-light text-primary rounded-pill border shadow-sm px-3 fw-bold"><i class="fas fa-comment me-1"></i> Chat</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="fas fa-calendar-times fa-3x mb-3 text-light"></i>
+                                        <p class="mb-0 fs-5 fw-medium">No appointments scheduled.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

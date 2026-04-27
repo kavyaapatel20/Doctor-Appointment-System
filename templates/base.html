@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Medicare - Complete Healthcare, Simplified{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2196f3; /* Light blue */
+            --secondary-color: #90caf9; /* Lighter blue */
+            --accent-color: #1565c0; /* Deep blue accent */
+            --light-bg: #f5faff;
+            --dark-color: #22292f;
+            --card-shadow: 0 10px 15px -3px rgba(33, 150, 243, 0.08), 0 4px 6px -2px rgba(144, 202, 249, 0.06);
+            --transition: all 0.3s ease;
+            --hero-gradient: linear-gradient(135deg, #2196f3 0%, #90caf9 100%);
+            --hero-text: #22292f;
+            --hero-overlay: rgba(33,150,243,0.08);
+            --hero-overlay-light: rgba(144,202,249,0.08);
+            --card-bg: #fff;
+            --text-muted: #78909c;
+            --border-color: #e3eafc;
+        }
+
+        [data-bs-theme="dark"] {
+            --primary-color: #2196f3;
+            --secondary-color: #90caf9;
+            --accent-color: #1565c0;
+            --light-bg: #181c22;
+            --dark-color: #f5faff;
+            --card-shadow: 0 10px 15px -3px rgba(33, 150, 243, 0.18), 0 4px 6px -2px rgba(144, 202, 249, 0.16);
+            --hero-gradient: linear-gradient(135deg, #2196f3 0%, #90caf9 100%);
+            --hero-text: #f5faff;
+            --hero-overlay: rgba(33,150,243,0.12);
+            --hero-overlay-light: rgba(144,202,249,0.12);
+            --card-bg: #232336;
+            --text-muted: #b0bec5;
+            --border-color: #232a36;
+            background-color: var(--light-bg);
+            color: var(--dark-color);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .navbar-custom {
+            background: var(--primary-color);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link {
+            color: #fff;
+            transition: var(--transition);
+        }
+        .navbar-custom .nav-link:hover {
+            color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+        main {
+            flex: 1;
+        }
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            background-color: var(--card-bg);
+            color: var(--dark-color);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .footer-custom {
+            background-color: var(--card-bg);
+            color: var(--dark-color);
+            padding: 3rem 0;
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+        }
+        #themeToggle {
+            cursor: pointer;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        #themeToggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(15deg);
+        }
+        
+        [data-bs-theme="dark"] #themeToggle {
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--dark-color);
+        }
+        [data-bs-theme="dark"] #themeToggle:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .profile-img-nav {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom py-3 sticky-top">
+        <a class="navbar-brand fw-bold fs-3" href="{% url 'home' %}"><i class="fas fa-heartbeat me-2 text-warning"></i>Medicare</a>
+        {% if user.is_authenticated %}
+        <button class="navbar-toggler text-white border-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+                <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'home' %}">Home</a></li>
+                {% if not user.is_authenticated or user.role != 'doctor' %}
+                <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'doctor_list' %}">Find Doctors</a></li>
+                {% endif %}
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'patient' %}
+                        <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'patient_dashboard' %}">Dashboard</a></li>
+                        {% elif user.role == 'doctor' %}
+                        <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'doctor_dashboard' %}">Dashboard</a></li>
+                        {% elif user.role == 'admin' %}
+                        <li class="nav-item"><a class="nav-link fw-medium" href="/admin/">Admin Panel</a></li>
+                        {% endif %}
+                        <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'chat_list' %}" title="Messages"><i class="fas fa-comments fs-5"></i></a></li>
+                        <li class="nav-item mr-3"><a class="nav-link fw-medium position-relative" href="{% url 'notifications' %}" title="Notifications">
+                            <i class="fas fa-bell fs-5"></i> 
+                            {% if user.unread_notifications_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
+                                    {{ user.unread_notifications_count }}
+                                </span>
+                            {% endif %}
+                        </a></li>
+                        
+                        <li class="nav-item dropdown ms-2">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 p-0" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if user.profile_photo %}
+                                    <img src="{{ user.profile_photo.url }}" class="rounded-circle profile-img-nav shadow-sm" alt="Profile">
+                                {% else %}
+                                    <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center shadow-sm fw-bold fs-5" style="width: 40px; height: 40px;">
+                                        {{ user.first_name|first|default:"U" }}
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2" aria-labelledby="profileDropdown">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-bold">{{ user.get_full_name|default:user.username }}</div>
+                                    <small class="text-muted text-capitalize">{{ user.role }}</small>
+                                </li>
+                                <li><a class="dropdown-item py-2 mt-1" href="{% url 'edit_profile' %}"><i class="fas fa-user-cog me-2 text-primary"></i>Profile Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="px-2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item py-2 text-danger rounded-3"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link fw-medium" href="{% url 'login' %}">Login</a></li>
+                        <li class="nav-item dropdown ms-lg-2">
+                            <a class="btn btn-light text-primary fw-bold rounded-pill px-4" href="#" id="registerDropdown" role="button" data-bs-toggle="dropdown">
+                                Register
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2">
+                                <li><a class="dropdown-item py-2 fw-medium" href="{% url 'register_patient' %}"><i class="fas fa-user me-2 text-primary"></i>As Patient</a></li>
+                                <li><a class="dropdown-item py-2 fw-medium" href="{% url 'register_doctor' %}"><i class="fas fa-user-md me-2 text-success"></i>As Doctor</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="nav-item ms-lg-3 mt-3 mt-lg-0">
+                        <button id="themeToggle" title="Toggle Theme">
+                            <i class="fas fa-moon fs-5"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+    </nav>
+
+    <main>
+        <div class="container mt-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-4 border-0" role="alert">
+                        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row text-center text-md-start">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h4 class="fw-bold mb-3"><i class="fas fa-heartbeat me-2 text-warning"></i>Medicare</h4>
+                    <p style="color: var(--text-muted);">Providing complete and simplified healthcare access to everyone, everywhere.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="fw-bold mb-3" style="color: var(--dark-color);">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}" style="color: var(--text-muted); text-decoration: none;" class="text-decoration-none">Home</a></li>
+                        <li><a href="{% url 'doctor_list' %}" style="color: var(--text-muted); text-decoration: none;" class="text-decoration-none">Find Doctors</a></li>
+                        <li><a href="#" style="color: var(--text-muted); text-decoration: none;" class="text-decoration-none">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3" style="color: var(--dark-color);">Connect With Us</h5>
+                    <div class="d-flex justify-content-center justify-content-md-start gap-3">
+                        <a href="#" class="btn btn-outline-primary rounded-circle" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-outline-primary rounded-circle" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="btn btn-outline-primary rounded-circle" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary mt-4 mb-4">
+            <div class="text-center">
+                <p class="mb-0" style="color: var(--text-muted);">&copy; 2026 Medicare. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.getElementById('themeToggle');
+            const htmlNode = document.documentElement;
+            const toggleIcon = themeToggle.querySelector('i');
+            
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            htmlNode.setAttribute('data-bs-theme', savedTheme);
+            updateIcon(savedTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = htmlNode.getAttribute('data-bs-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                htmlNode.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+
+            function updateIcon(theme) {
+                if(theme === 'dark') {
+                    toggleIcon.classList.remove('fa-moon');
+                    toggleIcon.classList.add('fa-sun');
+                } else {
+                    toggleIcon.classList.remove('fa-sun');
+                    toggleIcon.classList.add('fa-moon');
+                }
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Messages - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white mb-5">
+                <div class="card-header bg-primary text-white py-4 d-flex justify-content-between align-items-center border-0 px-4">
+                    <h3 class="fw-bold mb-0 text-white"><i class="fas fa-comments me-2"></i>Inbox</h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for u in users %}
+                            {% if u.role != 'admin' %}
+                            <a href="{% url 'chat_view' u.id %}" class="list-group-item list-group-item-action p-4 border-bottom-0 border-top transition hover-bg-light">
+                                <div class="d-flex align-items-center">
+                                    <div class="position-relative me-4">
+                                        {% if u.profile_photo %}
+                                            <img src="{{ u.profile_photo.url }}" class="rounded-circle border border-2 border-primary shadow-sm p-1" width="60" height="60" style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3 fw-bold border border-2 border-primary shadow-sm" style="width:60px; height:60px;">
+                                                {{ u.first_name|first|default:u.username|first|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <span class="position-absolute bottom-0 end-0 translate-middle p-2 bg-success border border-light rounded-circle shadow-sm">
+                                            <span class="visually-hidden">Online</span>
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h5 class="mb-1 text-dark fw-bold fs-5">{% if u.role == 'doctor' %}Dr. {% endif %}{{ u.get_full_name|default:u.username }}</h5>
+                                        <p class="mb-0 text-muted small fw-medium mt-1"><i class="fas fa-circle text-primary fs-6 me-1" style="font-size: 8px;"></i> Click to view conversation</p>
+                                    </div>
+                                    <div class="text-primary text-end">
+                                        <i class="fas fa-chevron-right me-3"></i>
+                                    </div>
+                                </div>
+                            </a>
+                            {% endif %}
+                        {% empty %}
+                        <div class="p-5 text-center py-5">
+                            <i class="far fa-comments fa-4x text-muted mb-4 opacity-50"></i>
+                            <h4 class="fw-bold fs-3 text-dark mb-2">No messages yet.</h4>
+                            <p class="fs-5 fw-medium text-muted">Your conversations will appear here.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

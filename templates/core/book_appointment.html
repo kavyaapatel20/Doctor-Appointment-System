@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden bg-white">
+                <div class="card-header bg-primary text-white text-center py-4 border-0">
+                    <h3 class="fw-bold mb-0"><i class="far fa-calendar-check me-2"></i>Book Appointment</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4 bg-light p-3 rounded-3 shadow-sm border">
+                        {% if doctor.user.profile_photo %}
+                            <img src="{{ doctor.user.profile_photo.url }}" class="rounded-circle border border-2 border-primary p-1 me-3 shadow-sm" width="60" height="60" style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3 fs-3 fw-bold border border-2 border-light shadow-sm" style="width:60px; height:60px;">
+                                {{ doctor.user.first_name|first|default:"D" }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h5 class="fw-bold fs-4 mb-0 text-dark">Dr. {{ doctor.user.get_full_name }}</h5>
+                            <p class="text-primary fw-medium fs-6 mb-0">{{ doctor.specialization }}</p>
+                        </div>
+                    </div>
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-4 position-relative">
+                            <label class="form-label fw-bold text-dark fs-5"><i class="far fa-calendar-alt text-primary me-2"></i>Select Date</label>
+                            <input type="date" name="date" class="form-control form-control-lg bg-light border-1 rounded-3 px-4 py-3 shadow-sm" required min="{% now 'Y-m-d' %}">
+                            <div class="invalid-feedback text-danger small mt-1 fw-bold">Please select a valid date.</div>
+                        </div>
+                        <div class="mb-5 position-relative">
+                            <label class="form-label fw-bold text-dark fs-5"><i class="far fa-clock text-primary me-2"></i>Select Time</label>
+                            <input type="time" name="time" class="form-control form-control-lg bg-light border-1 rounded-3 px-4 py-3 shadow-sm" required>
+                            <div class="invalid-feedback text-danger small mt-1 fw-bold">Please select a valid time slot.</div>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 fs-5 shadow-sm text-uppercase tracking-wider">Confirm Booking</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer bg-light text-center py-3 border-0">
+                    <p class="text-muted small fw-medium mb-0">You will be redirected to the appointment details page upon confirmation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validation script
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{% endblock %}

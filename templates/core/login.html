@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Login - Medicare{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center flex-grow-1" style="min-height: 80vh;">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <div class="card-header text-white text-center py-4" style="background: var(--hero-gradient);">
+                <i class="fas fa-lock fa-2x mb-2"></i>
+                <h3 class="mb-0 fw-bold">Welcome Back</h3>
+            </div>
+            <div class="card-body p-5 bg-white">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-floating mb-4 position-relative">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" class="text-muted"><i class="fas fa-edit me-2"></i>{{ field.label }}</label>
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1 position-absolute bottom-0 translate-middle-y">
+                            {{ field.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold fs-5 shadow-sm">Login</button>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'password_reset' %}" class="text-muted text-decoration-none small"><i class="fas fa-key me-1"></i>Forgot Password?</a>
+                    </div>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="mb-0 text-muted">Don't have an account?</p>
+                    <a href="{% url 'register_patient' %}" class="text-primary fw-bold text-decoration-none me-3">Patient Sign Up</a> | 
+                    <a href="{% url 'register_doctor' %}" class="text-secondary fw-bold text-decoration-none ms-3">Doctor Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .form-floating input {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        background-color: #f8f9fa;
+        height: calc(3.5rem + 2px);
+        padding: 1rem 0.75rem;
+    }
+    .form-floating input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(43, 108, 176, 0.25);
+    }
+    .form-floating label {
+        padding: 1rem 0.75rem;
+    }
+</style>
+<script>
+    // Add bootstrap form-control class to all inputs
+    document.querySelectorAll('input').forEach(input => {
+        if(input.type !== 'submit' && input.name !== 'csrfmiddlewaretoken') {
+            input.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

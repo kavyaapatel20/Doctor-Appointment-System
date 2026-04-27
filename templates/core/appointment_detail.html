@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Details - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-5 bg-white">
+                <div class="card-header bg-primary text-white text-center py-4 border-0">
+                    <h3 class="fw-bold fs-2 text-white mb-0"><i class="fas fa-file-medical me-2"></i>Appointment #{{ appointment.id }}</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-4 border-bottom">
+                        <div>
+                            <span class="text-muted text-uppercase fw-bold small tracking-wider mb-2 d-block">Status</span>
+                            <span class="badge rounded-pill px-4 py-2 fs-5 fw-bold {% if appointment.status == 'confirmed' %}bg-success text-white{% elif appointment.status == 'pending' %}bg-warning text-dark{% elif appointment.status == 'cancelled' %}bg-danger text-white{% else %}bg-secondary text-white{% endif %}">
+                                {{ appointment.status|title }}
+                            </span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted text-uppercase fw-bold small tracking-wider mb-2 d-block">Date & Time</span>
+                            <span class="fw-bold text-dark fs-5">{{ appointment.date|date:"M d, Y" }}</span><br>
+                            <span class="fw-medium text-dark fs-5">{{ appointment.time|time:"H:i" }} IST</span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-5">
+                        <div class="col-6 mb-4">
+                            <h6 class="text-muted text-uppercase fw-bold small tracking-wider mb-2"><i class="fas fa-user text-primary me-2"></i>Patient</h6>
+                            <p class="mb-0 fw-bold text-dark fs-5">{{ appointment.patient.user.get_full_name }}</p>
+                            <span class="text-muted small fw-medium mt-1 d-block">{{ appointment.patient.age }} Years, {{ appointment.patient.gender|title }}</span>
+                        </div>
+                        <div class="col-6 mb-4 text-end">
+                            <h6 class="text-muted text-uppercase fw-bold small tracking-wider mb-2"><i class="fas fa-user-md text-primary me-2"></i>Doctor</h6>
+                            <p class="mb-0 fw-bold text-dark fs-5">Dr. {{ appointment.doctor.user.get_full_name }}</p>
+                            <span class="text-muted small fw-medium mt-1 d-block">{{ appointment.doctor.specialization }}</span>
+                        </div>
+                        <div class="col-12 text-center mt-3">
+                            <h6 class="text-muted text-uppercase fw-bold small tracking-wider mb-2"><i class="fas fa-wallet text-success me-2"></i>Consultation Fee</h6>
+                            <h4 class="fw-bold text-success display-6">₹{{ appointment.doctor.consultation_fees }}</h4>
+                        </div>
+                    </div>
+
+                    {% if user.role == 'doctor' %}
+                    <form method="post" class="mt-4 p-4 bg-light rounded-4 border shadow-sm" id="statusForm">
+                        {% csrf_token %}
+                        <label class="form-label fw-bold text-dark fs-5 mb-3"><i class="fas fa-edit text-primary me-2"></i>Update Status</label>
+                        <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden">
+                            <select name="status" class="form-select border-0 px-4 py-3 fw-medium fs-5 text-dark bg-white" id="statusSelect">
+                                {% for key, value in appointment.STATUS_CHOICES %}
+                                <option value="{{ key }}" {% if appointment.status == key %}selected{% endif %}>{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary fw-bold px-4 fs-5 text-uppercase tracking-wider" id="updateBtn">
+                                <span id="btnText"><i class="fas fa-save me-2"></i>Update</span>
+                                <span id="btnLoading" style="display: none;"><i class="fas fa-spinner fa-spin me-2"></i>Updating...</span>
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="text-center">
+                {% if user.role == 'patient' %}
+                {% if payment and payment.status == 'pending' %}
+                <a href="{% url 'pay_appointment' appointment.id %}" class="btn btn-success btn-lg rounded-pill fw-bold shadow-sm px-5 py-3 fs-5 border-2 w-100 mb-3"><i class="fas fa-credit-card me-2"></i>Pay ₹{{ appointment.doctor.consultation_fees }} Now</a>
+                {% endif %}
+                <a href="{% url 'chat_view' appointment.doctor.user.id %}" class="btn btn-outline-primary btn-lg rounded-pill fw-bold shadow-sm px-5 py-3 fs-5 border-2 w-100"><i class="fas fa-comment-dots me-2"></i>Chat with Doctor</a>
+                {% elif user.role == 'doctor' %}
+                <a href="{% url 'chat_view' appointment.patient.user.id %}" class="btn btn-outline-primary btn-lg rounded-pill fw-bold shadow-sm px-5 py-3 fs-5 border-2 w-100"><i class="fas fa-comment-dots me-2"></i>Chat with Patient</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById('statusForm').addEventListener('submit', function(e) {
+        const btnText = document.getElementById('btnText');
+        const btnLoading = document.getElementById('btnLoading');
+        const updateBtn = document.getElementById('updateBtn');
+        
+        // Show loading state
+        btnText.style.display = 'none';
+        btnLoading.style.display = 'inline';
+        updateBtn.disabled = true;
+        
+        // Form will submit normally, but user sees loading state
+    });
+</script>
+{% endblock %}

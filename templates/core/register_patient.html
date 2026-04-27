@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Patient Registration - Medicare{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold mb-2">Join as <span class="text-primary">Patient</span></h2>
+                    <p class="text-muted">Create your account to book appointments and manage your health.</p>
+                </div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <small class="form-text text-muted d-block mt-1">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% for error in field.errors %}
+                        <div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-grid gap-2 mt-4 pt-2">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Create Account</button>
+                    </div>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="mb-0 text-muted">Already have an account? <a href="{% url 'login' %}" class="fw-bold text-decoration-none">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+        if(el.type !== 'submit' && el.type !== 'file' && el.name !== 'csrfmiddlewaretoken') {
+            el.classList.add('form-control');
+        } else if(el.type === 'file') {
+            el.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

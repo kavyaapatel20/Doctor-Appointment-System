@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Find Doctors - Medicare{% endblock %}
+{% block content %}
+<div class="bg-primary text-white py-5 mb-5" style="background: var(--hero-gradient) !important;">
+    <div class="container text-center py-4">
+        <h1 class="display-4 fw-bolder mb-3" style="color: var(--hero-text);">Find Your Doctor</h1>
+        <p class="lead mb-4 fw-medium fs-5" style="color: rgba(255,255,255,0.8);">Search for specialists in your area and book an appointment instantly.</p>
+        <form method="get" class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="input-group input-group-lg shadow-lg border-0 rounded-pill overflow-hidden">
+                    <span class="input-group-text bg-white border-0 text-primary ps-4"><i class="fas fa-search fs-5"></i></span>
+                    <input type="text" name="q" class="form-control border-0 py-3 px-3 fs-5" placeholder="Search by name or specialty..." value="{{ query }}">
+                    <button class="btn btn-primary fw-bold px-4 fs-5 w-auto" type="submit">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <div class="row g-4">
+        {% for doctor in doctors %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden position-relative hover-shadow transition">
+                <div class="card-body p-4 p-md-5 d-flex flex-column align-items-center text-center">
+                    <div class="position-relative mb-4">
+                        {% if doctor.user.profile_photo %}
+                            <img src="{{ doctor.user.profile_photo.url }}" class="rounded-circle border border-4 border-primary p-1 shadow-sm" width="130" height="130" style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fs-1 fw-bold border border-4 border-primary p-1 shadow-sm" style="width:130px; height:130px;">
+                                {{ doctor.user.first_name|first|default:"D" }}
+                            </div>
+                        {% endif %}
+                        <span class="position-absolute bottom-0 end-0 translate-middle p-2 bg-success border border-light rounded-circle" data-bs-toggle="tooltip" title="Available">
+                            <span class="visually-hidden">New alerts</span>
+                        </span>
+                    </div>
+                    <h4 class="fw-bold mb-1 text-dark">Dr. {{ doctor.user.get_full_name }}</h4>
+                    <p class="text-primary fw-medium fs-5 mb-3">{{ doctor.specialization }}</p>
+                    <div class="d-flex justify-content-between w-100 text-muted small mb-4 px-2">
+                        <span class="fw-semibold"><i class="far fa-star text-warning me-1"></i> {{ doctor.experience_years }} Yrs Exp</span>
+                        <span class="fw-semibold"><i class="fas fa-wallet text-success me-1"></i> ₹{{ doctor.consultation_fees }}</span>
+                    </div>
+                    <a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-outline-primary w-100 rounded-pill fw-bold border-2 py-2 mt-auto">View Profile</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="fas fa-search-minus fa-4x mb-4 text-light"></i>
+            <h3 class="fw-bold fs-2">No doctors found matching "{{ query }}"</h3>
+            <p class="fs-5 text-muted">Try using different keywords or clearing your search.</p>
+            <a href="{% url 'doctor_list' %}" class="btn btn-primary rounded-pill px-5 py-3 fw-bold mt-4 shadow-sm">View All Doctors</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
